@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>College Validator — findmycollege.com</title>
+  <style>
+    /* =====================================================================
+       CLAUDE DESIGN SYSTEM
+       Dark  bg: #2b2a27 · card: #1f1e1b · border: rgba(255,255,255,0.08)
+       Light bg: #f5f5f0 · card: #ffffff · border: rgba(0,0,0,0.10)
+       Brand:    #d97757  (terracotta orange)
+       Text:     #eeeeee / #1a1a18
+       Muted:    #9a9893 / #6b6a68
+    ===================================================================== */
+
+    :root {
+      /* Dark theme (default) */
+      --bg:           #2b2a27;
+      --bg-deep:      #1a1917;
+      --bg-card:      #1f1e1b;
+      --bg-surface:   #252421;
+      --bg-hover:     #2e2d2a;
+      --bg-input:     #1a1917;
+      --nav-bg:       #1a1917;
+
+      --text:         #eeeeee;
+      --text-muted:   #9a9893;
+      --text-dim:     #5a5855;
+
+      --border:       rgba(255,255,255,0.08);
+      --border-med:   rgba(255,255,255,0.12);
+
+      --brand:        #d97757;
+      --brand-hover:  #c86744;
+      --brand-glow:   rgba(217,119,87,0.18);
+      --brand-subtle: rgba(217,119,87,0.10);
+
+      --pass:         #3daf78;
+      --pass-bg:      rgba(61,175,120,0.13);
+      --warn:         #d4943a;
+      --warn-bg:      rgba(212,148,58,0.13);
+      --fail:         #d05c5c;
+      --fail-bg:      rgba(208,92,92,0.13);
+
+      --radius-sm:    6px;
+      --radius:       10px;
+      --radius-lg:    14px;
+
+      --shadow:       0 2px 12px rgba(0,0,0,0.35);
+      --shadow-sm:    0 1px 4px rgba(0,0,0,0.25);
+
+      --ease:         cubic-bezier(0.165, 0.85, 0.45, 1);
+      --t:            300ms;
+    }
+
+    [data-theme="light"] {
+      --bg:           #f5f5f0;
+      --bg-deep:      #eeece5;
+      --bg-card:      #ffffff;
+      --bg-surface:   #faf9f6;
+      --bg-hover:     #f0ede7;
+      --bg-input:     #faf9f6;
+      --nav-bg:       #1a1917;
+
+      --text:         #1a1a18;
+      --text-muted:   #6b6a68;
+      --text-dim:     #a8a5a0;
+
+      --border:       rgba(0,0,0,0.09);
+      --border-med:   rgba(0,0,0,0.14);
+
+      --brand-glow:   rgba(217,119,87,0.14);
+      --brand-subtle: rgba(217,119,87,0.08);
+
+      --pass-bg:      rgba(61,175,120,0.10);
+      --warn-bg:      rgba(212,148,58,0.10);
+      --fail-bg:      rgba(208,92,92,0.10);
+
+      --shadow:       0 2px 16px rgba(0,0,0,0.07);
+      --shadow-sm:    0 1px 4px rgba(0,0,0,0.05);
+    }
+
+    /* ===== RESET ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background var(--t) var(--ease), color var(--t) var(--ease);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    /* ===== NAV ===== */
+    nav {
+      height: 52px;
+      background: var(--nav-bg);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+    }
+
+    .nav-logo {
+      width: 28px;
+      height: 28px;
+      background: var(--brand);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background var(--t) var(--ease);
+    }
+    .nav-logo svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+    .nav-name   { font-size: 14px; font-weight: 600; color: #fff; letter-spacing: -0.01em; }
+    .nav-dot    { color: rgba(255,255,255,0.25); margin: 0 2px; }
+    .nav-sub    { font-size: 12px; color: rgba(255,255,255,0.38); }
+
+    .nav-right  { display: flex; align-items: center; gap: 10px; }
+
+    /* Theme toggle — Claude pill style */
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 20px;
+      padding: 4px 10px 4px 7px;
+      cursor: pointer;
+      transition: background var(--t) var(--ease);
+    }
+    .theme-toggle:hover { background: rgba(255,255,255,0.13); }
+
+    .toggle-track {
+      width: 28px; height: 16px;
+      background: rgba(255,255,255,0.18);
+      border-radius: 8px;
+      position: relative;
+      transition: background var(--t) var(--ease);
+      flex-shrink: 0;
+    }
+    .toggle-track::after {
+      content: '';
+      position: absolute;
+      width: 12px; height: 12px;
+      background: #fff;
+      border-radius: 50%;
+      top: 2px; left: 2px;
+      transition: transform var(--t) var(--ease);
+    }
+    [data-theme="light"] .toggle-track { background: var(--brand); }
+    [data-theme="light"] .toggle-track::after { transform: translateX(12px); }
+
+    .toggle-label { font-size: 12px; color: rgba(255,255,255,0.55); user-select: none; }
+
+    /* ===== TABS ===== */
+    .tabs-bar {
+      background: var(--nav-bg);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      display: flex;
+      padding: 0 18px;
+    }
+
+    .tab-btn {
+      position: relative;
+      padding: 0 16px;
+      height: 42px;
+      background: none;
+      border: none;
+      color: rgba(255,255,255,0.4);
+      font-size: 13.5px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: color var(--t) var(--ease);
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: rgba(255,255,255,0.7); }
+    .tab-btn.active { color: #fff; }
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 0; right: 0;
+      height: 2px;
+      background: var(--brand);
+      border-radius: 2px 2px 0 0;
+    }
+
+    /* ===== LAYOUT ===== */
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 18px 72px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 200ms var(--ease); }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    /* ===== CARD ===== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      transition: border-color var(--t) var(--ease);
+    }
+
+    /* ===== INPUTS ===== */
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+    @media (max-width: 560px) { .input-row { flex-direction: column; } }
+
+    .url-input {
+      flex: 1;
+      height: 42px;
+      padding: 0 13px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-med);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color var(--t) var(--ease), box-shadow var(--t) var(--ease);
+    }
+    .url-input:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px var(--brand-glow);
+    }
+    .url-input::placeholder { color: var(--text-dim); }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 42px;
+      padding: 0 18px;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--t) var(--ease);
+      min-width: 110px;
+    }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed !important; transform: none !important; box-shadow: none !important; }
+
+    .btn-brand {
+      background: var(--brand);
+      color: #fff;
+    }
+    .btn-brand:not(:disabled):hover {
+      background: var(--brand-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 16px var(--brand-glow);
+    }
+    .btn-brand:not(:disabled):active { transform: scale(0.98); }
+
+    .btn-ghost {
+      background: var(--bg-surface);
+      color: var(--text);
+      border: 1px solid var(--border-med);
+    }
+    .btn-ghost:not(:disabled):hover { background: var(--bg-hover); }
+
+    @media (max-width: 560px) { .btn { width: 100%; } }
+
+    /* Error */
+    .error-box {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--fail-bg);
+      border: 1px solid rgba(208,92,92,0.22);
+      color: var(--fail);
+      font-size: 13px;
+    }
+
+    /* ===== LOADING ===== */
+    .loading-wrap {
+      display: none;
+      padding: 40px 24px;
+      text-align: center;
+    }
+
+    .spinner {
+      width: 34px; height: 34px;
+      border: 2.5px solid var(--border-med);
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 22px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .step-list {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-dim);
+      transition: color var(--t) var(--ease);
+    }
+    .step-item.active { color: var(--text); }
+    .step-item.done   { color: var(--pass); }
+
+    .step-orb {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--border-med);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px; font-weight: 700;
+      flex-shrink: 0;
+      transition: all var(--t) var(--ease);
+    }
+    .step-item.active .step-orb { border-color: var(--brand); background: var(--brand-subtle); color: var(--brand); }
+    .step-item.done   .step-orb { border-color: var(--pass);  background: var(--pass-bg);     color: var(--pass); }
+
+    /* ===== RESULTS ===== */
+    .results-wrap { display: none; margin-top: 18px; }
+
+    /* Score header row */
+    .score-header {
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 28px;
+      align-items: start;
+      border-bottom: 1px solid var(--border);
+    }
+    @media (max-width: 560px) {
+      .score-header { grid-template-columns: 1fr; text-align: center; }
+      .score-ring   { margin: 0 auto; }
+      .pill-row     { justify-content: center; }
+    }
+
+    /* SVG ring */
+    .score-ring { position: relative; width: 160px; height: 160px; flex-shrink: 0; }
+    .score-ring svg { transform: rotate(-90deg); display: block; }
+
+    .ring-center {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 1px;
+    }
+    .ring-num {
+      font-size: 44px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .ring-grade {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Meta */
+    .result-info { padding-top: 2px; }
+    .result-name {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      margin-bottom: 5px;
+    }
+    .result-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: 'SF Mono', 'Cascadia Code', Consolas, monospace;
+      word-break: break-all;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .pill-n { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .pill-pass  { background: var(--pass-bg); color: var(--pass); }
+    .pill-warn  { background: var(--warn-bg); color: var(--warn); }
+    .pill-fail  { background: var(--fail-bg); color: var(--fail); }
+    .pill-total { background: var(--bg-surface); color: var(--text-muted); border: 1px solid var(--border-med); }
+
+    /* Groups */
+    .groups-wrap { padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+
+    .group {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color var(--t) var(--ease);
+    }
+
+    .group-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 15px;
+      cursor: pointer;
+      background: var(--bg-card);
+      transition: background var(--t) var(--ease);
+      user-select: none;
+      gap: 10px;
+    }
+    .group-hd:hover { background: var(--bg-hover); }
+
+    .group-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .group-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+    .group-cnt {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1px 8px;
+    }
+
+    .group-chevron { color: var(--text-dim); font-size: 9px; transition: transform var(--t) var(--ease); flex-shrink: 0; }
+    .group.open .group-chevron { transform: rotate(180deg); }
+
+    .group-body {
+      overflow: hidden;
+      max-height: 0;
+      transition: max-height 350ms var(--ease);
+    }
+    .group.open .group-body { max-height: 9999px; }
+
+    /* Results table */
+    .rtable-scroll { overflow-x: auto; }
+    .rtable {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 540px;
+    }
+    .rtable th {
+      padding: 9px 13px;
+      text-align: left;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      background: var(--bg-deep);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .rtable td {
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .rtable tr:last-child td { border-bottom: none; }
+    .rtable tbody tr:nth-child(even) td { background: rgba(255,255,255,0.015); }
+    [data-theme="light"] .rtable tbody tr:nth-child(even) td { background: rgba(0,0,0,0.012); }
+    .rtable tbody tr:hover td { background: var(--bg-hover); transition: background 120ms; }
+
+    .td-field  { font-weight: 550; white-space: nowrap; color: var(--text); }
+    .td-value  {
+      font-family: 'SF Mono', 'Cascadia Code', Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      max-width: 170px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .td-msg { color: var(--text-muted); line-height: 1.45; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .b-fail { background: var(--fail-bg); color: var(--fail); }
+    .b-warn { background: var(--warn-bg); color: var(--warn); }
+    .b-pass { background: var(--pass-bg); color: var(--pass); }
+
+    .empty-msg { padding: 22px; text-align: center; color: var(--text-dim); font-size: 13px; }
+
+    /* ===== BULK TAB ===== */
+    .dropzone {
+      border: 2px dashed var(--border-med);
+      border-radius: var(--radius-lg);
+      padding: 44px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color var(--t) var(--ease), background var(--t) var(--ease);
+    }
+    .dropzone:hover, .dropzone.over {
+      border-color: var(--brand);
+      background: var(--brand-subtle);
+    }
+
+    .dz-icon  { font-size: 36px; margin-bottom: 12px; }
+    .dz-title { font-size: 16px; font-weight: 650; margin-bottom: 6px; }
+    .dz-hint  { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+    .dz-hint code {
+      font-family: 'SF Mono', Consolas, monospace;
+      font-size: 11.5px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-med);
+      border-radius: 4px;
+      padding: 1px 5px;
+    }
+    .dz-file  { margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--pass); }
+
+    .bulk-foot {
+      padding: 0 18px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Progress */
+    .prog-card { display: none; margin-top: 16px; }
+    .prog-inner { padding: 18px 20px; }
+
+    .prog-track {
+      height: 6px;
+      background: var(--bg-deep);
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 11px;
+    }
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--brand), #e8927c);
+      border-radius: 20px;
+      width: 0%;
+      transition: width 500ms var(--ease);
+    }
+    .prog-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .prog-pct { font-weight: 700; color: var(--brand); }
+
+    /* Bulk results */
+    .bulk-res { display: none; margin-top: 18px; }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 560px) { .stats-row { grid-template-columns: 1fr; } }
+
+    .stat-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); margin-bottom: 9px; }
+    .stat-val   { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+
+    .bulk-toolbar { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+
+    .bulk-tbl-wrap { border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+    .bulk-tbl-scroll { overflow-x: auto; }
+
+    .btable {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 660px;
+    }
+    .btable th {
+      padding: 9px 13px;
+      text-align: left;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      background: var(--bg-deep);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      transition: color var(--t) var(--ease);
+    }
+    .btable th:hover { color: var(--text); }
+    .btable th.asc  .si::after { content: ' ↑'; }
+    .btable th.desc .si::after { content: ' ↓'; }
+    .btable th:not(.asc):not(.desc) .si::after { content: ' ↕'; opacity: 0.3; }
+
+    .btable td {
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--border);
+    }
+    .btable tr:last-child td { border-bottom: none; }
+    .btable tbody tr:nth-child(even) td { background: rgba(255,255,255,0.015); }
+    [data-theme="light"] .btable tbody tr:nth-child(even) td { background: rgba(0,0,0,0.012); }
+    .btable tbody tr:hover td { background: var(--bg-hover); transition: background 120ms; }
+
+    .score-cell { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .c-pass { color: var(--pass); }
+    .c-warn { color: var(--warn); }
+    .c-fail { color: var(--fail); }
+
+    .grade-chip {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px;
+      border-radius: 6px;
+      font-size: 13px; font-weight: 800;
+    }
+    .gA { background: var(--pass-bg); color: var(--pass); }
+    .gB { background: rgba(61,175,120,0.08); color: #52c98a; }
+    .gC { background: var(--warn-bg); color: var(--warn); }
+    .gD { background: rgba(220,130,60,0.12); color: #dc8040; }
+    .gF { background: var(--fail-bg); color: var(--fail); }
+
+    .url-cell {
+      font-family: 'SF Mono', Consolas, monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: block;
+    }
+
+    /* ===== UTILS ===== */
+    .mt-16 { margin-top: 16px; }
+    .pad   { padding: 20px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; clip: rect(0,0,0,0); overflow: hidden; }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-brand" href="/">
+      <div class="nav-logo">
+        <svg viewBox="0 0 16 16"><polyline points="2,9 6,13 14,4"/></svg>
+      </div>
+      <span class="nav-name">College Validator</span>
+      <span class="nav-dot">·</span>
+      <span class="nav-sub">findmycollege.com</span>
+    </a>
+    <div class="nav-right">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <div class="toggle-track"></div>
+        <span class="toggle-label" id="toggleLabel">Dark</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- TABS -->
+  <div class="tabs-bar" role="tablist">
+    <button class="tab-btn active" data-tab="single" role="tab">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="M12 12l3 3"/></svg>
+      Single Check
+    </button>
+    <button class="tab-btn" data-tab="bulk" role="tab">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="12" height="9" rx="1"/><path d="M5 5V4a3 3 0 016 0v1"/></svg>
+      Bulk Check
+    </button>
+  </div>
+
+  <main>
+
+    <!-- ====================== SINGLE CHECK ====================== -->
+    <div class="tab-panel active" id="tab-single" role="tabpanel">
+
+      <div class="card">
+        <div class="pad">
+          <div class="input-row">
+            <input
+              type="url"
+              class="url-input"
+              id="urlInput"
+              placeholder="https://findmycollege.com/colleges/iit-madras…"
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <button class="btn btn-brand" id="runBtn">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5,3 13,8 5,13"/></svg>
+              Run Check
+            </button>
+          </div>
+          <div class="error-box" id="urlError"></div>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div class="card mt-16" style="display:none" id="loadingCard">
+        <div class="loading-wrap" style="display:block">
+          <div class="spinner"></div>
+          <div class="step-list" id="stepList">
+            <div class="step-item" data-i="0"><div class="step-orb"></div><span>Scraping page…</span></div>
+            <div class="step-item" data-i="1"><div class="step-orb"></div><span>Extracting fields…</span></div>
+            <div class="step-item" data-i="2"><div class="step-orb"></div><span>Running rules…</span></div>
+            <div class="step-item" data-i="3"><div class="step-orb"></div><span>Scoring…</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="results-wrap card" id="resultsCard">
+
+        <div class="score-header">
+          <!-- Ring -->
+          <div class="score-ring">
+            <svg width="160" height="160" viewBox="0 0 160 160" aria-hidden="true">
+              <circle cx="80" cy="80" r="68" fill="none" stroke="var(--border-med)" stroke-width="9"/>
+              <circle
+                id="scoreArc"
+                cx="80" cy="80" r="68"
+                fill="none"
+                stroke="var(--pass)"
+                stroke-width="9"
+                stroke-linecap="round"
+                stroke-dasharray="427.26"
+                stroke-dashoffset="427.26"
+              />
+            </svg>
+            <div class="ring-center">
+              <div class="ring-num" id="ringNum">—</div>
+              <div class="ring-grade" id="ringGrade">Grade</div>
+            </div>
+          </div>
+
+          <!-- Info -->
+          <div class="result-info">
+            <div class="result-name" id="resName">Validation Results</div>
+            <div class="result-meta" id="resMeta"></div>
+            <div class="pill-row">
+              <span class="pill pill-pass"><span class="pill-n" id="pPass">—</span> Passed</span>
+              <span class="pill pill-warn"><span class="pill-n" id="pWarn">—</span> Warnings</span>
+              <span class="pill pill-fail"><span class="pill-n" id="pFail">—</span> Critical</span>
+              <span class="pill pill-total"><span class="pill-n" id="pTotal">—</span> Fields</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsible groups -->
+        <div class="groups-wrap" id="groupsWrap"></div>
+
+      </div>
+    </div>
+
+
+    <!-- ====================== BULK CHECK ====================== -->
+    <div class="tab-panel" id="tab-bulk" role="tabpanel">
+
+      <div class="card">
+        <div class="pad">
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload CSV">
+            <input type="file" id="csvInput" accept=".csv" class="sr-only">
+            <div class="dz-icon">📄</div>
+            <div class="dz-title">Drop your CSV here</div>
+            <div class="dz-hint">
+              or click to browse &nbsp;·&nbsp; accepts <strong>.csv</strong><br>
+              Must include a <code>url</code> column &nbsp;·&nbsp; optional <code>label</code> column
+            </div>
+            <div class="dz-file" id="dzFile"></div>
+          </div>
+        </div>
+        <div class="bulk-foot">
+          <button class="btn btn-brand" id="bulkBtn" disabled>
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5,3 13,8 5,13"/></svg>
+            Start Bulk Validation
+          </button>
+          <div class="error-box" id="bulkError" style="margin-top:0;flex:1"></div>
+        </div>
+      </div>
+
+      <!-- Progress -->
+      <div class="card prog-card" id="progCard">
+        <div class="prog-inner">
+          <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+          <div class="prog-meta">
+            <span id="progText">Starting…</span>
+            <span><span class="prog-pct" id="progPct">0%</span> &nbsp;·&nbsp; <span id="elapsed">0s elapsed</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="bulk-res" id="bulkRes">
+
+        <div class="stats-row">
+          <div class="stat-tile">
+            <div class="stat-label">Colleges Processed</div>
+            <div class="stat-val" id="stTotal">—</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Average Score</div>
+            <div class="stat-val" id="stAvg">—</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">With Critical Fails</div>
+            <div class="stat-val c-fail" id="stCrit">—</div>
+          </div>
+        </div>
+
+        <div class="bulk-toolbar">
+          <button class="btn btn-brand" id="dlBtn">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v9M5 8l3 4 3-4"/><path d="M2 14h12"/></svg>
+            Download CSV
+          </button>
+        </div>
+
+        <div class="bulk-tbl-wrap">
+          <div class="bulk-tbl-scroll">
+            <table class="btable" id="bTable">
+              <thead>
+                <tr>
+                  <th data-col="collegeName">College <span class="si"></span></th>
+                  <th data-col="url">URL <span class="si"></span></th>
+                  <th data-col="overallScore">Score <span class="si"></span></th>
+                  <th data-col="grade">Grade <span class="si"></span></th>
+                  <th data-col="criticalFails">Critical <span class="si"></span></th>
+                  <th data-col="warningFails">Warnings <span class="si"></span></th>
+                </tr>
+              </thead>
+              <tbody id="bTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <script>
+    'use strict';
+
+    /* ===================== THEME ===================== */
+    const html  = document.documentElement;
+    const tBtn  = document.getElementById('themeToggle');
+    const tLbl  = document.getElementById('toggleLabel');
+
+    function applyTheme(t) {
+      html.setAttribute('data-theme', t);
+      tLbl.textContent = t === 'dark' ? 'Dark' : 'Light';
+      localStorage.setItem('cv-theme', t);
+    }
+    applyTheme(localStorage.getItem('cv-theme') || 'dark');
+
+    tBtn.addEventListener('click', () =>
+      applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark')
+    );
+
+    /* ===================== TABS ===================== */
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    /* ===================== HELPERS ===================== */
+    const CIRC = 427.26; // 2π × 68
+
+    function scoreColor(s) {
+      return s >= 75 ? 'var(--pass)' : s >= 45 ? 'var(--warn)' : 'var(--fail)';
+    }
+    function scoreClass(s) {
+      return s >= 75 ? 'c-pass' : s >= 45 ? 'c-warn' : 'c-fail';
+    }
+    function gradeChipClass(g) {
+      return { A:'gA', B:'gB', C:'gC', D:'gD', F:'gF' }[g?.charAt(0)] || 'gF';
+    }
+    function esc(v) {
+      return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    /* ===================== RING ANIMATION ===================== */
+    function animateRing(score) {
+      const arc  = document.getElementById('scoreArc');
+      const numEl = document.getElementById('ringNum');
+      const color = scoreColor(score);
+
+      arc.style.stroke = color;
+      arc.style.transition = 'none';
+      arc.style.strokeDashoffset = CIRC;
+      numEl.style.color = color;
+      void arc.getBoundingClientRect();
+
+      setTimeout(() => {
+        arc.style.transition = 'stroke-dashoffset 1s cubic-bezier(0.165,0.85,0.45,1)';
+        arc.style.strokeDashoffset = CIRC - (score / 100) * CIRC;
+      }, 60);
+
+      const t0 = performance.now();
+      (function tick(now) {
+        const p = Math.min((now - t0) / 950, 1);
+        numEl.textContent = Math.round((1-(1-p)**3) * score);
+        if (p < 1) requestAnimationFrame(tick);
+      })(t0);
+    }
+
+    /* ===================== BUILD GROUPS ===================== */
+    function buildGroups(results) {
+      const wrap = document.getElementById('groupsWrap');
+      wrap.innerHTML = '';
+
+      const defs = [
+        { label:'Critical Issues', color:'var(--fail)', open:true,
+          items: results.filter(r => r.severity === 'critical' && r.status === 'fail') },
+        { label:'Warnings', color:'var(--warn)', open:false,
+          items: results.filter(r => r.status === 'warn' || (r.severity === 'warning' && r.status === 'fail')) },
+        { label:'Passed',  color:'var(--pass)', open:false,
+          items: results.filter(r => r.status === 'pass') },
+      ];
+
+      defs.forEach(def => {
+        const el = document.createElement('div');
+        el.className = 'group' + (def.open && def.items.length ? ' open' : '');
+
+        const tableHTML = def.items.length === 0
+          ? `<div class="empty-msg">No items in this category.</div>`
+          : `<div class="rtable-scroll"><table class="rtable">
+              <thead><tr><th>Field</th><th>Value</th><th>Status</th><th>Message</th></tr></thead>
+              <tbody>
+                ${def.items.map(r => {
+                  const val = r.value != null ? String(r.value) : '—';
+                  const bc = r.status === 'fail' ? 'b-fail' : r.status === 'warn' ? 'b-warn' : 'b-pass';
+                  const bl = r.status === 'fail' ? 'FAIL' : r.status === 'warn' ? 'WARN' : 'PASS';
+                  return `<tr>
+                    <td class="td-field">${esc(r.field||'—')}</td>
+                    <td><span class="td-value" title="${esc(val)}">${esc(val)}</span></td>
+                    <td><span class="badge ${bc}">${bl}</span></td>
+                    <td class="td-msg">${esc(r.message||'')}</td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table></div>`;
+
+        el.innerHTML = `
+          <div class="group-hd" role="button" tabindex="0">
+            <div class="group-title-row">
+              <div class="group-dot" style="background:${def.color}"></div>
+              ${esc(def.label)}
+              <span class="group-cnt">${def.items.length}</span>
+            </div>
+            <span class="group-chevron">▼</span>
+          </div>
+          <div class="group-body">${tableHTML}</div>
+        `;
+
+        const hd = el.querySelector('.group-hd');
+        const toggle = () => el.classList.toggle('open');
+        hd.addEventListener('click', toggle);
+        hd.addEventListener('keydown', e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), toggle()));
+
+        wrap.appendChild(el);
+      });
+    }
+
+    /* ===================== RENDER RESULT ===================== */
+    function renderResult(data) {
+      document.getElementById('loadingCard').style.display = 'none';
+      const card = document.getElementById('resultsCard');
+      card.style.display = 'block';
+      card.style.animation = 'fadeIn 250ms cubic-bezier(0.165,0.85,0.45,1)';
+
+      animateRing(data.overallScore ?? 0);
+      document.getElementById('ringGrade').textContent = 'Grade ' + (data.grade || 'F');
+      document.getElementById('resName').textContent   = data.collegeName || 'Validation Results';
+      document.getElementById('resMeta').textContent   =
+        (data.url || '') + (data.scrapedAt ? '  ·  ' + new Date(data.scrapedAt).toLocaleString() : '');
+
+      document.getElementById('pPass').textContent  = data.passCount    ?? '—';
+      document.getElementById('pWarn').textContent  = data.warningFails ?? '—';
+      document.getElementById('pFail').textContent  = data.criticalFails?? '—';
+      document.getElementById('pTotal').textContent = data.totalFields  ?? '—';
+
+      buildGroups(data.results || []);
+    }
+
+    /* ===================== SINGLE CHECK ===================== */
+    const urlInput   = document.getElementById('urlInput');
+    const runBtn     = document.getElementById('runBtn');
+    const urlError   = document.getElementById('urlError');
+    const loadingCard = document.getElementById('loadingCard');
+    const resultsCard = document.getElementById('resultsCard');
+
+    let stepTimer = null, stepIdx = 0;
+    const STEP_MS = [5500, 3500, 3500, 2500];
+
+    function startSteps() {
+      stepIdx = 0;
+      document.querySelectorAll('.step-item').forEach(s => {
+        s.classList.remove('active','done');
+        s.querySelector('.step-orb').textContent = '';
+      });
+      (function next() {
+        const steps = document.querySelectorAll('.step-item');
+        if (stepIdx > 0 && steps[stepIdx-1]) {
+          steps[stepIdx-1].classList.replace('active','done');
+          steps[stepIdx-1].querySelector('.step-orb').textContent = '✓';
+        }
+        if (stepIdx < steps.length) {
+          steps[stepIdx].classList.add('active');
+          stepTimer = setTimeout(next, STEP_MS[stepIdx++]);
+        }
+      })();
+    }
+
+    function finishSteps() {
+      clearTimeout(stepTimer);
+      document.querySelectorAll('.step-item').forEach(s => {
+        s.classList.remove('active');
+        s.classList.add('done');
+        s.querySelector('.step-orb').textContent = '✓';
+      });
+    }
+
+    const SPINNER_BTN = `<span style="display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite"></span> Running…`;
+    const DEFAULT_BTN = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5,3 13,8 5,13"/></svg> Run Check`;
+
+    runBtn.addEventListener('click', async () => {
+      const url = urlInput.value.trim();
+      urlError.style.display = 'none';
+
+      if (!url) { urlError.textContent = 'Please enter a URL.'; urlError.style.display = 'block'; return; }
+      if (!url.startsWith('http://') && !url.startsWith('https://')) {
+        urlError.textContent = 'URL must start with https://'; urlError.style.display = 'block'; return;
+      }
+
+      runBtn.disabled = true;
+      runBtn.innerHTML = SPINNER_BTN;
+      resultsCard.style.display = 'none';
+      loadingCard.style.display = 'block';
+      startSteps();
+
+      try {
+        const res  = await fetch('/api/validate/single', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({url}) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Validation failed.');
+        finishSteps();
+        renderResult(data);
+      } catch (err) {
+        finishSteps();
+        loadingCard.style.display = 'none';
+        urlError.textContent = 'Error: ' + err.message;
+        urlError.style.display = 'block';
+      } finally {
+        runBtn.disabled = false;
+        runBtn.innerHTML = DEFAULT_BTN;
+      }
+    });
+
+    urlInput.addEventListener('keydown', e => { if (e.key === 'Enter') runBtn.click(); });
+
+    /* ===================== BULK CHECK ===================== */
+    const dropzone = document.getElementById('dropzone');
+    const csvInput = document.getElementById('csvInput');
+    const bulkBtn  = document.getElementById('bulkBtn');
+    const bulkErr  = document.getElementById('bulkError');
+    const progCard = document.getElementById('progCard');
+    const bulkRes  = document.getElementById('bulkRes');
+
+    let selFile = null, jobId = null, pollIv = null, elapsedIv = null, bulkData = [], sortCol = null, sortAsc = true;
+
+    dropzone.addEventListener('click', () => csvInput.click());
+    dropzone.addEventListener('keydown', e => (e.key==='Enter'||e.key===' ') && csvInput.click());
+    ['dragover','dragenter'].forEach(e => dropzone.addEventListener(e, ev => { ev.preventDefault(); dropzone.classList.add('over'); }));
+    ['dragleave','dragend'].forEach(e => dropzone.addEventListener(e, () => dropzone.classList.remove('over')));
+    dropzone.addEventListener('drop', e => {
+      e.preventDefault(); dropzone.classList.remove('over');
+      const f = e.dataTransfer.files[0];
+      f && f.name.toLowerCase().endsWith('.csv') ? setFile(f) : showBulkErr('Please drop a .csv file.');
+    });
+    csvInput.addEventListener('change', e => e.target.files[0] && setFile(e.target.files[0]));
+
+    function setFile(f) {
+      selFile = f;
+      document.getElementById('dzFile').textContent = '✓ ' + f.name;
+      bulkBtn.disabled = false;
+      bulkErr.style.display = 'none';
+    }
+    function showBulkErr(m) { bulkErr.textContent = m; bulkErr.style.display = 'block'; }
+
+    function startElapsed() {
+      const t0 = Date.now();
+      elapsedIv = setInterval(() => {
+        document.getElementById('elapsed').textContent = Math.floor((Date.now()-t0)/1000) + 's elapsed';
+      }, 1000);
+    }
+    function stopElapsed() { clearInterval(elapsedIv); }
+
+    function setProgress(done, total) {
+      const pct = total > 0 ? Math.round(done/total*100) : 0;
+      document.getElementById('progFill').style.width = pct + '%';
+      document.getElementById('progText').textContent = `Processing ${done} of ${total} URLs…`;
+      document.getElementById('progPct').textContent  = pct + '%';
+    }
+
+    bulkBtn.addEventListener('click', async () => {
+      if (!selFile) return;
+      bulkErr.style.display = 'none';
+      bulkRes.style.display = 'none';
+      progCard.style.display = 'block';
+      document.getElementById('progFill').style.width = '0%';
+      document.getElementById('progText').textContent = 'Uploading…';
+      document.getElementById('progPct').textContent  = '0%';
+      bulkBtn.disabled = true;
+      startElapsed();
+
+      const fd = new FormData();
+      fd.append('file', selFile);
+
+      try {
+        const res  = await fetch('/api/validate/bulk', { method:'POST', body:fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Upload failed.');
+        jobId  = data.jobId;
+        pollIv = setInterval(pollJob, 2000);
+      } catch (err) {
+        stopElapsed();
+        progCard.style.display = 'none';
+        showBulkErr('Error: ' + err.message);
+        bulkBtn.disabled = false;
+      }
+    });
+
+    async function pollJob() {
+      try {
+        const res  = await fetch('/api/validate/bulk/' + jobId);
+        const data = await res.json();
+        if (data.status === 'running') {
+          setProgress(data.progress||0, data.total||0);
+        } else if (data.status === 'done') {
+          clearInterval(pollIv); stopElapsed();
+          setProgress(data.results.length, data.results.length);
+          setTimeout(() => { progCard.style.display='none'; showBulkResults(data.results); }, 600);
+          bulkBtn.disabled = false;
+        } else if (data.status === 'failed') {
+          clearInterval(pollIv); stopElapsed();
+          progCard.style.display = 'none';
+          showBulkErr('Job failed: ' + (data.error||'Unknown error'));
+          bulkBtn.disabled = false;
+        }
+      } catch (e) { console.error('poll:', e); }
+    }
+
+    function showBulkResults(data) {
+      bulkData = data;
+      bulkRes.style.display = 'block';
+
+      const total = data.length;
+      const avg   = total ? Math.round(data.reduce((s,r)=>s+(r.overallScore||0),0)/total) : 0;
+      const crits = data.filter(r=>r.criticalFails>0).length;
+
+      document.getElementById('stTotal').textContent = total;
+      document.getElementById('stAvg').textContent   = avg;
+      document.getElementById('stAvg').className     = 'stat-val ' + scoreClass(avg);
+      document.getElementById('stCrit').textContent  = crits;
+
+      renderBTable(data);
+    }
+
+    function renderBTable(data) {
+      document.getElementById('bTbody').innerHTML = data.map(r => {
+        const sc = r.overallScore ?? 0;
+        const gr = r.grade || 'F';
+        return `<tr>
+          <td>${esc(r.collegeName||r.label||'—')}</td>
+          <td><span class="url-cell" title="${esc(r.url)}">${esc(r.url)}</span></td>
+          <td class="score-cell ${scoreClass(sc)}">${sc}</td>
+          <td><span class="grade-chip ${gradeChipClass(gr)}">${esc(gr)}</span></td>
+          <td style="color:${r.criticalFails>0?'var(--fail)':'var(--text-muted)'};font-weight:${r.criticalFails>0?700:400}">${r.criticalFails??'—'}</td>
+          <td style="color:${r.warningFails>0?'var(--warn)':'var(--text-muted)'};font-weight:${r.warningFails>0?600:400}">${r.warningFails??'—'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    document.querySelectorAll('.btable th[data-col]').forEach(th => {
+      th.addEventListener('click', () => {
+        const col = th.dataset.col;
+        if (sortCol === col) { sortAsc = !sortAsc; th.className = sortAsc ? 'asc' : 'desc'; }
+        else { document.querySelectorAll('.btable th').forEach(h=>h.className=''); sortCol=col; sortAsc=true; th.className='asc'; }
+        renderBTable([...bulkData].sort((a,b) => {
+          const va=a[col]??'', vb=b[col]??'';
+          if (typeof va==='number'&&typeof vb==='number') return sortAsc?va-vb:vb-va;
+          return sortAsc?String(va).localeCompare(String(vb)):String(vb).localeCompare(String(va));
+        }));
+      });
+    });
+
+    document.getElementById('dlBtn').addEventListener('click', () => {
+      if (jobId) window.location.href = '/api/validate/bulk/' + jobId + '/csv';
+    });
+  </script>
+</body>
+</html>
